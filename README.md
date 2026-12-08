@@ -38,6 +38,19 @@
   <img src="docs/readme/history.png" width="22%" alt="История">
 </p>
 
+## Где что работает
+
+| Что | Адрес |
+|---|---|
+| Бот | [@IND_interior_bot](https://t.me/IND_interior_bot) |
+| Mini App и API | https://bbakrtf5b9qbjortfgnq.containers.yandexcloud.net |
+| Проверка прода | [`/api/v1/health`](https://bbakrtf5b9qbjortfgnq.containers.yandexcloud.net/api/v1/health) — `status`, `version` и `commit`, собранный в контейнер |
+| Ретранслятор Telegram | https://round-dove-2255.computercathub.deno.net (Deno Deploy) |
+| База | Supabase, организация computer-cat-hub, регион eu-west-1, схема `interior` |
+| Облако | Yandex Cloud, Serverless Container `bbakrtf5b9qbjortfgnq`, сервисный аккаунт `ind-interior-bot` |
+
+Все аккаунты (GitHub, Yandex Cloud, Supabase, Deno Deploy) заведены на computer-cat-hub.
+
 ## Архитектура
 
 ```mermaid
@@ -78,6 +91,8 @@ Dockerfile    образ для Yandex Serverless Containers
 
 ## Локальный запуск
 
+Нужен Python 3.12 и строка подключения к Postgres (можно отдельная схема в той же базе Supabase).
+
 ```bash
 python -m pip install -r requirements-dev.txt
 cp .env.example .env          # заполнить TELEGRAM_TOKEN, DATABASE_URL и остальное
@@ -102,10 +117,13 @@ pytest                        # ~3 минуты: тесты собирают с�
 | `ALLOWED_ORIGINS` | CORS: откуда фронту можно ходить в API |
 | `INIT_DATA_MAX_AGE_SECONDS` | срок годности `initData` |
 | `TELEGRAM_API_BASE` | адрес Bot API; в облаке — ретранслятор + `/tg`, локально пусто |
+| `ADMIN_TELEGRAM_IDS` | задел под админский экспорт, сейчас не используется |
 
 ## Деплой
 
-Пуш в `main` с изменениями в `app/`, `content/`, `webapp/`, `Dockerfile` запускает `.github/workflows/deploy.yml`: сборка образа → Yandex Container Registry → новая ревизия Serverless Container → проверка `/api/v1/health`.
+Пуш в `main` с изменениями в `app/`, `content/`, `webapp/`, `Dockerfile` запускает `.github/workflows/deploy.yml`: сборка образа → Yandex Container Registry → новая ревизия Serverless Container → проверка `/api/v1/health`. Правки README, `docs/` и `scripts/` прод не трогают.
+
+`main` — это прод. Правки удобнее вести в отдельной ветке и вливать через pull request: перед слиянием прогнать `pytest` локально, после — убедиться, что в `/api/v1/health` появился новый `commit`. Откат — `git revert` в `main`: деплой пройдёт сам. `deploy.yml` можно запустить и вручную (Actions → Run workflow).
 
 | Что | Где |
 |---|---|
