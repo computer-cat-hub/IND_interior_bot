@@ -1,4 +1,6 @@
 window.APP_CONFIG = {
-  API_URL: "https://bbakrtf5b9qbjortfgnq.containers.yandexcloud.net",
+  // Mini App и API отдает одно приложение, поэтому API живет на том же адресе,
+  // откуда открыта страница. Так работает на любом сервере без правки файла.
+  API_URL: window.location.origin,
   SUPPORT_CONTACT: "@ded_indigo"
 };
